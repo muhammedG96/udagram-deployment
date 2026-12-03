@@ -64,6 +64,24 @@ jobs:
           name: Create .elasticbeanstalk directory
           command: |
             mkdir -p udagram/udagram-api/.elasticbeanstalk
+            cat > udagram/udagram-api/.elasticbeanstalk/config.yml <<'EOF'
+            branch-defaults:
+              default:
+                environment: udagram-api-dev
+                group_suffix: null
+            global:
+              application_name: udagram-api-dev
+              default_ec2_keyname: null
+              default_platform: null
+              default_region: us-east-1
+              include_git_submodules: true
+              instance_profile: null
+              platform_name: null
+              platform_version: null
+              profile: null
+              sc: git
+              workspace_type: Application
+            EOF
       - run:
           name: Deploy App
           command: |
