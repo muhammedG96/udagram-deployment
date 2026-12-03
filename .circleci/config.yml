@@ -61,6 +61,10 @@ jobs:
             npm run frontend:install
             npm run api:install
       - run:
+          name: Create .elasticbeanstalk directory
+          command: |
+            mkdir -p udagram/udagram-api/.elasticbeanstalk
+      - run:
           name: Deploy App
           command: |
             npm run deploy
