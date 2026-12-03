@@ -1,5 +1,7 @@
 {
     "scripts": {
+        "test": "npm run frontend:test",
+        "build": "npm run frontend:build && npm run api:build",
         "frontend:install": "cd udagram/udagram-frontend && npm install -f",
         "frontend:start": "cd udagram/udagram-frontend && npm run start",
         "frontend:build": "cd udagram/udagram-frontend && npm run build",

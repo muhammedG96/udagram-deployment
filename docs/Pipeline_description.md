@@ -1,30 +1,18 @@
 # Pipeline description
 
-The pipeline is defined in `.circleci/config.yml` and runs on CircleCI. It starts on every push to the `main` branch, builds and checks the code, waits for a manual approval and then deploys to AWS.
+The pipeline is defined in `.circleci/config.yml` and runs on CircleCI. `build` starts on every push. `hold` and `deploy` run only on the `main` branch: the pipeline waits there for a manual approval and then deploys to AWS.
 
 ## Pipeline diagram
 
-```mermaid
-flowchart LR
-    Dev([Developer]) -- "git push to main" --> GH[GitHub]
-    GH -- "webhook" --> Build
+![Udagram CircleCI pipeline](diagrams/pipeline.png)
 
-    subgraph CircleCI
-        Build["build<br/>install, lint, compile"]
-        Hold{{"hold<br/>manual approval"}}
-        Deploy["deploy<br/>build API, deploy API and frontend"]
-        Build --> Hold --> Deploy
-    end
-
-    Deploy -- "eb deploy" --> EB["Elastic Beanstalk<br/>udagram-api-dev"]
-    Deploy -- "aws s3 cp" --> S3["S3 bucket<br/>frontend"]
-```
+The diagram source is in [diagrams/pipeline.mmd](diagrams/pipeline.mmd).
 
 ## Jobs
 
 ### `build` (automatic)
 
-Runs in the `cimg/node:14.15` image with Node 14.15.
+Runs on every push, on any branch, in the `cimg/node:14.15` image with Node 14.15.
 
 | Step | What it does |
 | --- | --- |
@@ -53,7 +41,7 @@ Runs in the `cimg/base:stable` image.
 | `checkout` | Fetches the repository, including `.elasticbeanstalk/config.yml` |
 | Install Dependencies | Installs frontend and API packages |
 | Build API | `npm run api:build`, recreates `Archive.zip` because this job starts in a clean container |
-| Deploy App | `npm run deploy`, deploys the API with `eb deploy` to `udagram-api-dev` and builds and uploads the frontend to the S3 bucket |
+| Deploy App | `npm run deploy`, deploys the API with `eb deploy` to `udagram-api-dev`, then builds the frontend and uploads it to the S3 bucket (`bin/deploy.sh` reads `AWS_BUCKET` and `AWS_REGION` from the project variables) |
 
 ## Configuration
 

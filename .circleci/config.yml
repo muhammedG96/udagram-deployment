@@ -1,9 +1,16 @@
+# Udagram CI/CD pipeline.
+# Flow: build (runs on every push) -> hold (manual approval, main branch only) -> deploy.
+# deploy ships the API to Elastic Beanstalk and the frontend to S3.
+# All settings and secrets come from CircleCI project environment variables; none are stored in this repo.
 version: 2.1
+
 orbs:
-  node: circleci/node@5.0.2
-  eb: circleci/aws-elastic-beanstalk@2.0.1
-  aws-cli: circleci/aws-cli@3.1.1
+  node: circleci/node@5.0.2                 # installs the pinned Node version
+  eb: circleci/aws-elastic-beanstalk@2.0.1  # installs the Elastic Beanstalk CLI
+  aws-cli: circleci/aws-cli@3.1.1           # installs and configures the AWS CLI from the AWS_* variables
+
 jobs:
+  # Checks that both apps install, lint and compile. Deploys nothing.
   build:
     docker:
       - image: "cimg/node:14.15"
@@ -35,6 +42,8 @@ jobs:
           name: API Build
           command: |
             npm run api:build
+
+  # Publishes the API (Elastic Beanstalk) and the frontend (S3). Only runs after approval.
   deploy:
     docker:
       - image: "cimg/base:stable"
@@ -61,7 +70,9 @@ jobs:
 workflows:
   udagram:
     jobs:
+      # 1. Starts automatically on every push.
       - build
+      # 2. Waits for a manual Approve click in CircleCI. Limited to main, so other branches never reach deploy.
       - hold:
           filters:
             branches:
@@ -70,6 +81,7 @@ workflows:
           type: approval
           requires:
             - build
+      # 3. Runs only after hold is approved.
       - deploy:
           requires:
             - hold
