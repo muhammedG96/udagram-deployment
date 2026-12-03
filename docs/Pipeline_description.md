@@ -6,7 +6,28 @@ The pipeline is defined in `.circleci/config.yml` and runs on CircleCI. `build` 
 
 ![Udagram CircleCI pipeline](diagrams/pipeline.png)
 
-The diagram source is in [diagrams/pipeline.mmd](diagrams/pipeline.mmd).
+<details>
+<summary>Pipeline diagram as Mermaid (rendered by GitHub, editable source)</summary>
+
+```mermaid
+flowchart LR
+    Dev([Developer]) -- "git push" --> GH[GitHub]
+    GH -- "webhook" --> Build
+
+    subgraph CircleCI
+        Build["build<br/>install, lint, compile<br/>(every push)"]
+        Hold{{"hold<br/>manual approval<br/>(main branch only)"}}
+        Deploy["deploy<br/>build API, deploy API and frontend"]
+        Build --> Hold --> Deploy
+    end
+
+    Deploy -- "eb deploy" --> EB["Elastic Beanstalk<br/>udagram-api-dev<br/>(API)"]
+    Deploy -- "aws s3 cp" --> S3["S3 bucket<br/>(frontend)"]
+```
+
+The same source is in [diagrams/pipeline.mmd](diagrams/pipeline.mmd).
+
+</details>
 
 ## Jobs
 

@@ -6,7 +6,28 @@ Udagram runs on three AWS services in the `eu-north-1` (Stockholm) region: Amazo
 
 ![Udagram AWS architecture](diagrams/architecture.png)
 
-The diagram source is in [diagrams/architecture.mmd](diagrams/architecture.mmd).
+<details>
+<summary>Architecture diagram as Mermaid (rendered by GitHub, editable source)</summary>
+
+```mermaid
+flowchart LR
+    User([User's browser])
+    subgraph AWS["AWS eu-north-1"]
+        S3["S3 bucket<br/>static website hosting (Ionic/Angular frontend)<br/>and uploaded photos"]
+        EB["Elastic Beanstalk<br/>udagram-api-dev<br/>(Node.js / Express API)"]
+        RDS[("RDS PostgreSQL<br/>users and feed items")]
+    end
+
+    User -- "1. loads the app (HTTP)" --> S3
+    User -- "2. API calls /api/v0/*" --> EB
+    EB -- "3. SQL queries (port 5432)" --> RDS
+    EB -- "4. signs upload and download URLs" --> S3
+    User -- "5. uploads and loads photos with signed URLs" --> S3
+```
+
+The same source is in [diagrams/architecture.mmd](diagrams/architecture.mmd).
+
+</details>
 
 ## Services
 
