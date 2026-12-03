@@ -1,0 +1,60 @@
+# Infrastructure description
+
+Udagram runs on three AWS services in the `eu-north-1` (Stockholm) region: Amazon S3 for the frontend, AWS Elastic Beanstalk for the API and Amazon RDS for the database. An S3 bucket also stores the photos users upload.
+
+## Architecture diagram
+
+```mermaid
+flowchart LR
+    User([User's browser])
+    subgraph AWS["AWS eu-north-1"]
+        S3Web["S3 bucket<br/>static website hosting<br/>(Ionic/Angular frontend)"]
+        EB["Elastic Beanstalk<br/>udagram-api-dev<br/>(Node.js / Express API)"]
+        RDS[("RDS PostgreSQL<br/>users and feed items")]
+        S3Img["S3 bucket<br/>uploaded photos"]
+    end
+
+    User -- "1. loads the app (HTTP)" --> S3Web
+    User -- "2. API calls /api/v0/*" --> EB
+    EB -- "3. SQL queries (port 5432)" --> RDS
+    EB -- "4. signed upload URLs" --> S3Img
+    User -- "5. uploads photo with signed URL" --> S3Img
+```
+
+## Services
+
+### Amazon S3: frontend hosting
+
+- Bucket `udagram-frontend-mg-48271936` has **static website hosting** enabled with `index.html` as index and error document.
+- The built Ionic/Angular app (`www/`) is uploaded to the bucket with public-read access.
+- A bucket policy allows public reads, and a CORS rule allows the browser to talk to the bucket.
+- Website endpoint: `http://udagram-frontend-mg-48271936.s3-website.eu-north-1.amazonaws.com`. S3 website endpoints serve HTTP only.
+- The same bucket also holds the photos users post. The API signs upload and download URLs, so the browser sends images straight to S3 and the API never handles the file itself.
+
+### AWS Elastic Beanstalk: API
+
+- Application `udagram-api`, environment `udagram-api-dev`, single-instance (no load balancer), Node.js platform on Amazon Linux 2023.
+- Runs the compiled Express API (`server.js`). The deployment artifact is `www/Archive.zip`, built from the TypeScript sources.
+- Exposes the REST API under `/api/v0` (users, authentication, feed).
+- Configuration is passed as environment properties: database connection values, `AWS_BUCKET`, `AWS_REGION`, `JWT_SECRET` and `URL` (the allowed frontend origin).
+- URL: `http://udagram-api-dev.eba-g6f2czzs.eu-north-1.elasticbeanstalk.com`
+
+### Amazon RDS: database
+
+- PostgreSQL instance (free-tier template) in the default VPC with public access enabled.
+- Stores users and feed items. Sequelize creates and queries the tables.
+- A security group inbound rule allows PostgreSQL (port 5432) so the API and the developer's machine can connect.
+
+## How the parts connect
+
+1. The browser downloads the frontend from the S3 website.
+2. The frontend calls the Elastic Beanstalk API. The API address is set as `apiHost` in `src/environments/environment.ts` and `environment.prod.ts`.
+3. The API reads and writes users and feed items in RDS.
+4. To post a photo, the frontend asks the API for a signed S3 URL, then uploads the image straight to the bucket.
+5. The feed returns photo URLs that the browser loads from S3.
+
+## Security notes
+
+- The database is publicly reachable and its security group is open to all IPv4 addresses. This is acceptable only for a short-lived course project, so the database should be deleted when the project is finished.
+- Secrets (database password, JWT secret, AWS keys) are kept out of the repository. They live in Elastic Beanstalk environment properties and CircleCI project variables.
+- The Elastic Beanstalk environment serves HTTP only, so the frontend must also be opened over HTTP to avoid mixed-content blocking.
