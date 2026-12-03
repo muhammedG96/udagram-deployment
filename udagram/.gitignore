@@ -2,3 +2,5 @@ node_modules
 *set_env.sh
 
 *set_env.sh
+
+*.pem
