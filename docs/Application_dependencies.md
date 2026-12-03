@@ -15,7 +15,7 @@ This document lists the runtime, tooling and library dependencies of Udagram. Ve
 | EB CLI | | Creates and deploys the Elastic Beanstalk environment |
 | Git and GitHub | | Source control and the trigger for CircleCI |
 | CircleCI | | Runs the build and deploy pipeline |
-| PostgreSQL (Amazon RDS) | <!-- TODO: put the exact engine version from the RDS console, Configuration tab --> | Database engine |
+| PostgreSQL (Amazon RDS) | 14.20 | Database engine |
 | PostgreSQL client (`psql`) | | Connects to the RDS database for checks |
 
 ## Frontend (`udagram/udagram-frontend`)

@@ -64,6 +64,7 @@ Useful root scripts: `npm run build`, `npm run test`, `npm run deploy`.
 ## Screenshots
 
 - CircleCI: [successful `build`, `hold` and `deploy` run](screenshots/circleci.png)
+- CircleCI: [project environment variables](screenshots/circleci-env-vars.png)
 - AWS RDS: [database overview](screenshots/RDS%20database%20overview.png)
 - AWS Elastic Beanstalk: [API environment](screenshots/Elastic%20Beanstalk%20API%20environment.png)
 - AWS S3: [bucket overview](screenshots/s3%20bucket%20overview.png) and [static website hosting](screenshots/S3%20static%20website%20hosting.png)
