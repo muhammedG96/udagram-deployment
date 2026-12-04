@@ -44,7 +44,7 @@ The same source is in [diagrams/architecture.mmd](diagrams/architecture.mmd).
 - Application `udagram-api`, environment `udagram-api-dev`, single-instance (no load balancer), Node.js platform on Amazon Linux 2023.
 - Runs the compiled Express API (`server.js`). The deployment artifact is `www/Archive.zip`, built from the TypeScript sources.
 - Exposes the REST API under `/api/v0` (users, authentication, feed).
-- Configuration is passed as environment properties: database connection values, `AWS_BUCKET`, `AWS_REGION`, `JWT_SECRET` and `URL` (the frontend address, which the API only prints at startup).
+- Configuration is passed as environment properties: database connection values, `AWS_BUCKET`, `AWS_REGION`, `AWS_PROFILE`, `JWT_SECRET` and `URL` (the frontend address, which the API only prints at startup). The pipeline sets them with `eb setenv` from the CircleCI project variables on every deploy.
 - URL: `http://udagram-api-dev.eba-g6f2czzs.eu-north-1.elasticbeanstalk.com`
 
 ### Amazon RDS: database
@@ -64,6 +64,6 @@ The same source is in [diagrams/architecture.mmd](diagrams/architecture.mmd).
 ## Security notes
 
 - The database is publicly reachable and its security group is open to all IPv4 addresses. This is acceptable only for a short-lived course project, so the database should be deleted when the project is finished.
-- Secrets (database password, JWT secret, AWS keys) are kept out of the repository. They live in Elastic Beanstalk environment properties and CircleCI project variables.
+- Secrets (database password, JWT secret, AWS keys) are kept out of the repository. They are stored as CircleCI project variables, and the pipeline sends them to the Elastic Beanstalk environment properties with `eb setenv`.
 - The API accepts requests from any origin (`origin: '*'` in `server.ts`), so `URL` does not restrict who can call it.
 - The Elastic Beanstalk environment serves HTTP only, so the frontend must also be opened over HTTP to avoid mixed-content blocking.

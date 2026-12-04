@@ -57,7 +57,7 @@ The frontend reads the API address from `src/environments/environment.ts` (devel
 
 ## Deployment
 
-`build` runs automatically on every push. On the `main` branch, `hold` then waits for a manual approval in CircleCI, and `deploy` ships the API to Elastic Beanstalk and the frontend to S3. See [docs/Pipeline_description.md](docs/Pipeline_description.md).
+`build` runs automatically on every push. On the `main` branch, `hold` then waits for a manual approval in CircleCI, and `deploy` sends the secrets from CircleCI to Elastic Beanstalk (`eb setenv`), ships the API there, and uploads the frontend to S3. See [docs/Pipeline_description.md](docs/Pipeline_description.md).
 
 Useful root scripts: `npm run build`, `npm run test`, `npm run deploy`.
 
@@ -78,6 +78,6 @@ Useful root scripts: `npm run build`, `npm run test`, `npm run deploy`.
 
 ## Configuration
 
-The API reads these environment variables. They are set in `set_env.sh` locally, in the Elastic Beanstalk environment properties in production and in the CircleCI project settings for the pipeline. No secrets are stored in the repository. `bin/deploy.sh` also uses `AWS_BUCKET` and `AWS_REGION`, and `URL` is only printed by the API at startup (CORS allows all origins).
+The API reads these environment variables. They are set in `set_env.sh` locally, in the CircleCI project settings for the pipeline, and in the Elastic Beanstalk environment properties in production, which the pipeline sets from the CircleCI variables with `eb setenv`. No secrets are stored in the repository. `bin/deploy.sh` also uses `AWS_BUCKET` and `AWS_REGION`, and `URL` is only printed by the API at startup (CORS allows all origins).
 
 `POSTGRES_USERNAME`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_DB`, `AWS_BUCKET`, `AWS_REGION`, `AWS_PROFILE`, `JWT_SECRET`, `URL`

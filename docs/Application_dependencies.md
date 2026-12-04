@@ -63,7 +63,7 @@ This document lists the runtime, tooling and library dependencies of Udagram. Ve
 
 `POSTGRES_USERNAME`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_DB`, `AWS_BUCKET`, `AWS_REGION`, `AWS_PROFILE`, `JWT_SECRET`, `URL`
 
-The API reads them in `udagram-api/src/config/config.ts`. Locally they come from `set_env.sh` (not committed), on Elastic Beanstalk from the environment properties and in the pipeline from the CircleCI project variables. `bin/deploy.sh` also uses `AWS_BUCKET` and `AWS_REGION`.
+The API reads them in `udagram-api/src/config/config.ts`. Locally they come from `set_env.sh` (not committed), in the pipeline from the CircleCI project variables, and on Elastic Beanstalk from the environment properties, which the pipeline sets with `eb setenv`. `bin/deploy.sh` also uses `AWS_BUCKET` and `AWS_REGION`.
 
 ## Installing
 

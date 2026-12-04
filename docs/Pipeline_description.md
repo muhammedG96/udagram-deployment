@@ -17,11 +17,11 @@ flowchart LR
     subgraph CircleCI
         Build["build<br/>install, lint, compile<br/>(every push)"]
         Hold{{"hold<br/>manual approval<br/>(main branch only)"}}
-        Deploy["deploy<br/>build API, deploy API and frontend"]
+        Deploy["deploy<br/>set secrets, build API, deploy API and frontend"]
         Build --> Hold --> Deploy
     end
 
-    Deploy -- "eb deploy" --> EB["Elastic Beanstalk<br/>udagram-api-dev<br/>(API)"]
+    Deploy -- "eb setenv, eb deploy" --> EB["Elastic Beanstalk<br/>udagram-api-dev<br/>(API)"]
     Deploy -- "aws s3 cp" --> S3["S3 bucket<br/>(frontend)"]
 ```
 
@@ -62,6 +62,7 @@ Runs in the `cimg/base:stable` image.
 | `checkout` | Fetches the repository, including `.elasticbeanstalk/config.yml` |
 | Install Dependencies | Installs frontend and API packages |
 | Build API | `npm run api:build`, recreates `Archive.zip` because this job starts in a clean container |
+| Send Secrets to Elastic Beanstalk | `eb setenv` copies the nine application variables from the CircleCI project settings into the environment properties of `udagram-api-dev`, so nothing is entered by hand in the AWS console |
 | Deploy App | `npm run deploy`, deploys the API with `eb deploy` to `udagram-api-dev`, then builds the frontend and uploads it to the S3 bucket (`bin/deploy.sh` reads `AWS_BUCKET` and `AWS_REGION` from the project variables) |
 
 ## Configuration
@@ -69,7 +70,7 @@ Runs in the `cimg/base:stable` image.
 The pipeline uses these CircleCI project variables (Project Settings, Environment Variables). No secrets are stored in the repository.
 
 - AWS access: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION` (`eu-north-1`)
-- Application: `POSTGRES_USERNAME`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_DB`, `AWS_BUCKET`, `AWS_REGION`, `AWS_PROFILE`, `JWT_SECRET`, `URL`
+- Application: `POSTGRES_USERNAME`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, `POSTGRES_DB`, `AWS_BUCKET`, `AWS_REGION`, `AWS_PROFILE`, `JWT_SECRET`, `URL`. The `deploy` job sends these nine to Elastic Beanstalk with `eb setenv`, and `bin/deploy.sh` also reads `AWS_BUCKET` and `AWS_REGION`.
 
 ## Orbs used
 
